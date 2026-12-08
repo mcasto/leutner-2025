@@ -5,14 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 
 class ArticleController extends Controller
 {
     public function index()
     {
-        return  Cache::remember('leutner-articles-indes', now()->addHour(), function () {
-            return ['status' => 'ok', 'data' => Article::with('category')
+        return Cache::remember(Article::INDEX_CACHE_KEY, now()->addHour(), function () {
+            return ['status' => 'ok', 'data' => Article::with('categories')
                 ->orderBy('date', 'DESC')
                 ->get()
                 ->map(function ($article) {
@@ -22,9 +21,11 @@ class ArticleController extends Controller
                         'title'          => $article->title, // Uses accessor
                         'byline'         => $article->byline,
                         'date'           => $article->formatted_date, // Uses accessor
-                        'category_id'    => $article->article_category_id,
-                        'category_label' => $article->category_label, // Uses accessor
-                        'category_order' => $article->category_order, // Uses accessor
+                        'categories'     => $article->categories->map(fn ($category) => [
+                            'id'    => $category->id,
+                            'label' => $category->label,
+                            'order' => $category->sort_order,
+                        ])->values(),
                     ];
                 })];
         });
@@ -32,10 +33,9 @@ class ArticleController extends Controller
 
     public function show(Request $request, string $slug)
     {
-        $key = "leutner-article-{$slug}";
-        return Cache::remember($key, now()->addHour(), function () use ($slug) {
+        return Cache::remember(Article::articleCacheKey($slug), now()->addHour(), function () use ($slug) {
             $article = Article::where('_id', $slug)
-                ->with('category')
+                ->with('categories')
                 ->first();
 
             if (!$article) {

@@ -6,28 +6,18 @@ export default async () => {
   const store = useStore();
 
   callApi({ path: "/get-articles", method: "get" }).then((articles) => {
-    const categories = articles.map(
-      ({ category_id, category_label, category_order }) => {
-        return {
-          id: category_id,
-          label: category_label,
-          order: category_order,
-        };
-      }
-    );
+    // An article can be in several categories; it's listed under each one
+    const categories = uniqBy(
+      articles.flatMap(({ categories }) => categories),
+      "id"
+    ).sort((a, b) => a.order - b.order);
 
-    store.media.articleCategories = uniqBy(categories, "label").sort(
-      (a, b) => a.order - b.order
-    );
+    store.media.articleCategories = categories;
 
     const articleList = {};
     categories.forEach((cat) => {
-      if (!articleList[cat.id]) {
-        articleList[cat.id] = [];
-      }
-
-      articleList[cat.id] = articles.filter(
-        ({ category_id }) => category_id == cat.id
+      articleList[cat.id] = articles.filter(({ categories }) =>
+        categories.some(({ id }) => id == cat.id)
       );
     });
 

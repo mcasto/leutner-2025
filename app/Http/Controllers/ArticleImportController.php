@@ -2,38 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use League\HTMLToMarkdown\HtmlConverter;
 
 class ArticleImportController extends Controller
 {
-    public function setup(): JsonResponse
-    {
-        return response()->json([
-            'categories' => DB::table('article_categories')->orderBy('sort_order')->get(),
-        ]);
-    }
-
     public function import(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'type'        => 'required|in:medium,chl',
-            'file'        => 'required|file',
-            'id'          => ['required', 'string', 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/'],
-            'label'       => 'required|string|max:255',
-            'byline'      => 'required|string|max:255',
-            'url'         => 'required|string|max:500',
-            'date'        => 'required|date_format:Y-m-d',
-            'category_id' => 'required|integer|exists:article_categories,id',
+            'type'           => 'required|in:medium,chl',
+            'file'           => 'required|file',
+            'id'             => ['required', 'string', 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/'],
+            'label'          => 'required|string|max:255',
+            'byline'         => 'required|string|max:255',
+            'url'            => 'required|string|max:500',
+            'date'           => 'required|date_format:Y-m-d',
+            'category_ids'   => 'required|array|min:1',
+            'category_ids.*' => 'integer|distinct|exists:article_categories,id',
         ]);
 
-        if (DB::table('articles')->where('_id', $validated['id'])->exists()) {
+        if (Article::where('_id', $validated['id'])->exists()) {
             return response()->json(['error' => "An article with ID '{$validated['id']}' already exists."], 422);
         }
 
@@ -50,53 +44,27 @@ class ArticleImportController extends Controller
             return response()->json(['error' => 'No article content found in the HTML file.'], 422);
         }
 
-        Storage::disk('local')->put("articles/{$validated['id']}.md", $markdown);
+        DB::transaction(function () use ($validated, $markdown) {
+            $article = Article::create([
+                '_id'        => $validated['id'],
+                'folder'     => $validated['type'] === 'medium' ? 'Medium' : 'Cuenca High Life',
+                'label'      => $validated['label'],
+                'byline'     => $validated['byline'],
+                'date'       => $validated['date'],
+                'url'        => $validated['url'],
+            ]);
 
-        $sortOrder = (DB::table('articles')->max('sort_order') ?? 0) + 10;
+            $article->categories()->sync($validated['category_ids']);
 
-        DB::table('articles')->insert([
-            '_id'                 => $validated['id'],
-            'folder'              => $validated['type'] === 'medium' ? 'Medium' : 'Cuenca High Life',
-            'label'               => $validated['label'],
-            'byline'              => $validated['byline'],
-            'date'                => $validated['date'],
-            'url'                 => $validated['url'],
-            'sort_order'          => $sortOrder,
-            'thumbnail'           => '',
-            'article_category_id' => $validated['category_id'],
-            'created_at'          => now(),
-            'updated_at'          => now(),
-        ]);
+            // Written last, so a failed save doesn't leave an orphaned file behind
+            Storage::disk('local')->put("articles/{$validated['id']}.md", $markdown);
+        });
 
-        Cache::forget('leutner-articles-indes');
+        Article::forgetCache();
 
         return response()->json([
-            'message'  => "Article '{$validated['id']}' imported successfully.",
-            'id'       => $validated['id'],
-            'markdown' => $markdown,
-        ]);
-    }
-
-    public function update(Request $request, string $id): JsonResponse
-    {
-        $validated = $request->validate([
-            'html' => 'required|string',
-        ]);
-
-        if (!DB::table('articles')->where('_id', $id)->exists()) {
-            return response()->json(['error' => "No article with ID '{$id}' exists."], 404);
-        }
-
-        $markdown = (new HtmlConverter(['strip_tags' => false]))->convert($validated['html']);
-
-        Storage::disk('local')->put("articles/{$id}.md", $markdown);
-
-        Cache::forget('leutner-articles-indes');
-        Cache::forget("leutner-article-{$id}");
-
-        return response()->json([
-            'message'  => "Article '{$id}' saved successfully.",
-            'markdown' => $markdown,
+            'message' => "Article '{$validated['id']}' imported successfully.",
+            'id'      => $validated['id'],
         ]);
     }
 

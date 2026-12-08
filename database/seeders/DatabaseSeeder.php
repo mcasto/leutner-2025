@@ -62,9 +62,9 @@ class DatabaseSeeder extends Seeder
                     $row['created_at'] = $row['date'];
                     unset($row['date']);
                 }
-                if (isset($row['category'])) {
-                    $row['article_category_id'] = $row['category'];
-                    unset($row['category']);
+                if ($tableName == 'articles') {
+                    // columns from the old export that no longer exist
+                    unset($row['thumbnail'], $row['sort_order']);
                 }
                 if ($tableName == 'press_releases') {
                     unset($row['contents']);
@@ -73,7 +73,15 @@ class DatabaseSeeder extends Seeder
             });
 
             foreach ($data->toArray() as $rec) {
-                $model->create($rec);
+                // an article's category goes in the article_article_category join table
+                $categoryId = $rec['category'] ?? null;
+                unset($rec['category']);
+
+                $created = $model->create($rec);
+
+                if ($tableName == 'articles' && $categoryId) {
+                    $created->categories()->attach($categoryId);
+                }
             }
         }
     }

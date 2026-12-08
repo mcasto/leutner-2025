@@ -12,8 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // There's no named "login" route; the SPA's login lives on the import page
-        $middleware->redirectGuestsTo('/admin/import');
+        // There's no named "login" route; the SPA's admin area shows its own login
+        $middleware->redirectGuestsTo('/admin');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // API errors (e.g. unauthenticated) should be JSON, not a redirect to a login page

@@ -73,8 +73,8 @@ class ImportMediumArticle extends Command
         $url    = $this->ask('Original URL', $ogUrl ?? '');
         $date   = $this->ask('Date (YYYY-MM-DD)', $date);
 
-        $categoryId = $this->selectCategory();
-        if ($categoryId === null) {
+        $categoryIds = $this->selectCategories();
+        if ($categoryIds === null) {
             return 1;
         }
 
@@ -89,21 +89,23 @@ class ImportMediumArticle extends Command
 
         Storage::disk('local')->put("articles/{$id}.md", $markdown);
 
-        $sortOrder = (DB::table('articles')->max('sort_order') ?? 0) + 10;
-
-        DB::table('articles')->insert([
+        $articleId = DB::table('articles')->insertGetId([
             '_id'                 => $id,
             'folder'              => 'Medium',
             'label'               => $label,
             'byline'              => $byline,
             'date'                => $date,
             'url'                 => $url,
-            'sort_order'          => $sortOrder,
-            'thumbnail'           => '',
-            'article_category_id' => $categoryId,
             'created_at'          => now(),
             'updated_at'          => now(),
         ]);
+
+        DB::table('article_article_category')->insert(array_map(fn ($categoryId) => [
+            'article_id'          => $articleId,
+            'article_category_id' => $categoryId,
+            'created_at'          => now(),
+            'updated_at'          => now(),
+        ], $categoryIds));
 
         $this->newLine();
         $this->info("Article imported successfully.");
@@ -113,22 +115,35 @@ class ImportMediumArticle extends Command
         return 0;
     }
 
-    private function selectCategory(): ?int
+    /** @return int[]|null */
+    private function selectCategories(): ?array
     {
         $categories = DB::table('article_categories')->orderBy('sort_order')->get();
 
         $this->newLine();
         $this->table(['ID', 'Category'], $categories->map(fn($c) => [$c->id, $c->label])->toArray());
 
-        $categoryId = (int) $this->ask('Category ID');
+        $answer = (string) $this->ask('Category ID(s), comma-separated for more than one');
 
-        $valid = $categories->firstWhere('id', $categoryId);
-        if (!$valid) {
-            $this->error("Invalid category ID: {$categoryId}");
+        $categoryIds = collect(explode(',', $answer))
+            ->map(fn ($id) => trim($id))
+            ->filter(fn ($id) => $id !== '')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        if ($categoryIds->isEmpty()) {
+            $this->error('At least one category ID is required.');
             return null;
         }
 
-        return $categoryId;
+        $invalid = $categoryIds->reject(fn ($id) => $categories->contains('id', $id));
+        if ($invalid->isNotEmpty()) {
+            $this->error('Invalid category ID(s): ' . $invalid->implode(', '));
+            return null;
+        }
+
+        return $categoryIds->all();
     }
 
     private function getMetaContent(DOMXPath $xpath, string $property): ?string

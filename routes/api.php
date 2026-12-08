@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminArticleController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ArticleImportController;
 use App\Http\Controllers\AuthController;
@@ -56,10 +57,13 @@ Route::middleware('auth:sanctum')
         Route::post('logout', [AuthController::class, 'logout']);
     });
 
-Route::controller(ArticleImportController::class)
+Route::prefix('admin')
     ->middleware('auth:sanctum')
     ->group(function () {
-        Route::get('article-import/setup', 'setup');
-        Route::post('article-import', 'import');
-        Route::put('article-import/{id}', 'update');
+        Route::get('article-categories', [AdminArticleController::class, 'categories']);
+        Route::get('articles', [AdminArticleController::class, 'index']);
+        Route::post('articles/import', [ArticleImportController::class, 'import']);
+        Route::get('articles/{slug}', [AdminArticleController::class, 'show']);
+        Route::put('articles/{slug}', [AdminArticleController::class, 'update']);
+        Route::delete('articles/{slug}', [AdminArticleController::class, 'destroy']);
     });

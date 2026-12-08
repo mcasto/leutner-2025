@@ -138,9 +138,33 @@ const routes = [
         component: () => import("pages/ContactPage.vue"),
       },
       {
-        path: "admin/import",
-        name: "Import Article",
-        component: () => import("pages/ImportArticlePage.vue"),
+        // AdminShell shows the login card until signed in, then the admin pages
+        path: "admin",
+        component: () => import("pages/admin/AdminShell.vue"),
+        children: [
+          {
+            path: "",
+            name: "Admin Dashboard",
+            component: () => import("pages/admin/AdminDashboard.vue"),
+          },
+          {
+            path: "articles",
+            name: "Admin Articles",
+            component: () => import("pages/admin/ArticlesAdminPage.vue"),
+          },
+          {
+            path: "articles/import",
+            name: "Import Article",
+            component: () => import("pages/admin/ArticleImportPage.vue"),
+          },
+          {
+            path: "articles/edit/:id",
+            name: "Edit Article",
+            component: () => import("pages/admin/ArticleEditPage.vue"),
+          },
+          // the import page's old address, for bookmarks
+          { path: "import", redirect: "/admin/articles/import" },
+        ],
       },
     ],
   },
