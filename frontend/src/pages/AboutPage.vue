@@ -25,7 +25,7 @@
 
         <div class="q-my-md">
           Carol E. Leutner's career spans over forty years as an advocate,
-          lawyer, poltical activist, and international civil servant.
+          lawyer, political activist, and international civil servant.
         </div>
 
         <div class="q-my-md">
@@ -33,7 +33,7 @@
           and she has been instrumental in realigning relationships between
           private and public sector institutions to funnel resources to
           disadvantaged populations. Throughout her career, she promoted
-          greatear dialogue and understanding across racial and cultural
+          greater dialogue and understanding across racial and cultural
           divides.
         </div>
         <div class="q-my-md">
@@ -50,20 +50,20 @@
           communications consultant and father of their two daughters, built an
           extensive multiracial and multicultural network and political base in
           New Mexico, which culminated in their leadership of Jesse Jackson's
-          1984 presidental campaign in the state.
+          1984 presidential campaign in the state.
         </div>
         <div class="q-my-md">
           Following the diagnosis of her older daughter's life-threatening
           disease and the family's relocation to the East Coast, Ms. Leutner
-          worked in the nation's capitol to secure financing for a new national
+          worked in the nation's capital to secure financing for a new national
           rural transportation lending program and later rebuilt a nonprofit
           organization in the community of Capitol Hill.
         </div>
         <div class="q-my-md">
-          After settling her daughters in college and completing a Masters
+          After settling her daughters in college and completing a master's
           degree in international law from Georgetown Law School, Ms. Leutner
           began a new career at age 50, working first as a consultant on law and
-          development issues for the United Nation's three Rome-based food and
+          development issues for the United Nations' three Rome-based food and
           agricultural organizations. She later took a contracts officer's post
           in procurement until her retirement in 2006 and subsequently worked as
           a procurement consultant for numerous U.N. agencies in Rome, Beijing,
@@ -72,7 +72,7 @@
         <div class="q-my-md">
           She has written and published in the field of rural development and
           economics, including an award-winning article on the history of
-          economic thought. She currently resides in Cuenca, Ecuador.
+          economic thought.
         </div>
         <div class="q-my-md">
           <em>Race Consciousness</em> is her first book.
