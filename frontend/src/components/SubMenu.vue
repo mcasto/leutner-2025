@@ -5,7 +5,7 @@
         v-for="child in children"
         :key="child.id"
         clickable
-        :to="child.path"
+        :to="child.children?.length ? undefined : child.path"
         active-class="text-black text-underline"
       >
         <q-item-section>

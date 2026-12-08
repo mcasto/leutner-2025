@@ -5,7 +5,7 @@ import { uniqBy } from "lodash";
 export default async () => {
   const store = useStore();
 
-  callApi({ path: "/get-articles", method: "get" }).then((articles) => {
+  return callApi({ path: "/get-articles", method: "get" }).then((articles) => {
     // An article can be in several categories; it's listed under each one
     const categories = uniqBy(
       articles.flatMap(({ categories }) => categories),

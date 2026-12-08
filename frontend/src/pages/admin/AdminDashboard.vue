@@ -18,6 +18,17 @@
           </q-card-actions>
         </q-card>
       </div>
+      <div class="col-12 col-sm-6 col-md-4">
+        <q-card flat bordered>
+          <q-card-section>
+            <div class="text-overline text-grey-7">Article Categories</div>
+            <div class="text-body2">Set the order they appear in the Media menu.</div>
+          </q-card-section>
+          <q-card-actions>
+            <q-btn flat color="primary" label="Arrange" to="/admin/categories" />
+          </q-card-actions>
+        </q-card>
+      </div>
     </div>
   </div>
 </template>

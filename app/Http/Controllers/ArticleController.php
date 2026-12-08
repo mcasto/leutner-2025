@@ -24,6 +24,7 @@ class ArticleController extends Controller
                         'categories'     => $article->categories->map(fn ($category) => [
                             'id'    => $category->id,
                             'label' => $category->label,
+                            'slug'  => $category->slug,
                             'order' => $category->sort_order,
                         ])->values(),
                     ];

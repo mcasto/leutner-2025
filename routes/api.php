@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminArticleController;
+use App\Http\Controllers\ArticleCategoryController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ArticleImportController;
 use App\Http\Controllers\AuthController;
@@ -61,6 +62,7 @@ Route::prefix('admin')
     ->middleware('auth:sanctum')
     ->group(function () {
         Route::get('article-categories', [AdminArticleController::class, 'categories']);
+        Route::put('article-categories/order', [ArticleCategoryController::class, 'order']);
         Route::get('articles', [AdminArticleController::class, 'index']);
         Route::post('articles/import', [ArticleImportController::class, 'import']);
         Route::get('articles/{slug}', [AdminArticleController::class, 'show']);

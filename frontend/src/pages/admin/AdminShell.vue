@@ -22,6 +22,7 @@
       <div class="row items-center q-mb-lg admin-bar">
         <q-btn flat dense no-caps label="Dashboard" to="/admin" exact />
         <q-btn flat dense no-caps label="Articles" to="/admin/articles" class="q-ml-sm" />
+        <q-btn flat dense no-caps label="Categories" to="/admin/categories" class="q-ml-sm" />
         <q-space />
         <span class="text-caption text-grey-7 q-mr-sm">{{ userName }}</span>
         <q-btn label="Sign Out" flat dense size="sm" :loading="loading" @click="submitSignOut" />

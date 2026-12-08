@@ -65,11 +65,24 @@ const routes = [
           //   },
           // },
           {
-            path: "articles",
+            // the category is chosen from Media > Articles in the menu
+            path: "articles/:category?",
             name: "Articles",
             component: () => import("pages/media/ArticlesPage.vue"),
             beforeEnter: async (to, from, next) => {
-              await useStore().getArticles();
+              const store = useStore();
+              await store.getArticles();
+
+              const categories = store.media.articleCategories;
+              const known = categories.some(
+                ({ slug }) => slug == to.params.category
+              );
+              if (!known && categories.length > 0) {
+                // no category, or one that doesn't exist: show the first
+                next(`/media/articles/${categories[0].slug}`);
+                return;
+              }
+
               next();
             },
           },
@@ -161,6 +174,11 @@ const routes = [
             path: "articles/edit/:id",
             name: "Edit Article",
             component: () => import("pages/admin/ArticleEditPage.vue"),
+          },
+          {
+            path: "categories",
+            name: "Admin Categories",
+            component: () => import("pages/admin/CategoriesAdminPage.vue"),
           },
           // the import page's old address, for bookmarks
           { path: "import", redirect: "/admin/articles/import" },

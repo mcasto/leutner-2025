@@ -1,30 +1,19 @@
 <template>
-  <q-page>
-    <q-tabs v-model="tab">
-      <q-tab
-        v-for="category in store.media.articleCategories"
-        :key="`article-category-${category.id}`"
-        :name="`${category.id}`"
-        :label="category.label"
-      >
-      </q-tab>
-    </q-tabs>
-    <q-tab-panels v-model="tab">
-      <q-tab-panel
-        v-for="category in store.media.articleCategories"
-        :key="`article-tab-panel-${category.id}`"
-        :name="`${category.id}`"
-        class="page-background"
-      >
-        <article-table :category="category"></article-table>
-      </q-tab-panel>
-    </q-tab-panels>
+  <q-page class="page-background q-pa-md">
+    <template v-if="category">
+      <div class="text-h5 q-mb-md">{{ category.label }}</div>
+      <article-table
+        :category="category"
+        :key="`article-table-${category.id}`"
+      ></article-table>
+    </template>
   </q-page>
 </template>
 
 <script setup>
   // setup
-  import { ref } from "vue";
+  import { computed } from "vue";
+  import { useRoute } from "vue-router";
 
   // store
   import { useStore } from "stores/store";
@@ -34,5 +23,12 @@
   import ArticleTable from "src/components/ArticleTable.vue";
 
   // data
-  const tab = ref("1");
+  const route = useRoute();
+
+  // the category in the address, e.g. /media/articles/race
+  const category = computed(() =>
+    store.media.articleCategories.find(
+      ({ slug }) => slug == route.params.category
+    )
+  );
 </script>
